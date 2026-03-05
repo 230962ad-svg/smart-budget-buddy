@@ -1,0 +1,10 @@
+{
+  "name": "smart-budget-buddy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Smart Budget Buddy — Travel Budget & Itinerary Planner (static HTML/CSS/JS)",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
+  }
+}

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Budget Buddy — Travel Budget & Itinerary Planner</title>
+    <meta
+      name="description"
+      content="Smart Budget Buddy helps you plan trips based on destination, budget, and number of days with day-wise itineraries and cost breakdowns."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">SBB</div>
+          <div class="brand__text">
+            <h1 class="brand__title">Smart Budget Buddy</h1>
+            <p class="brand__subtitle">Travel Budget & Itinerary Planner</p>
+          </div>
+        </div>
+
+        <div class="topbar__meta" aria-label="Trip totals">
+          <div class="metric">
+            <div class="metric__label">Daily Budget</div>
+            <div class="metric__value" id="totalCost">—</div>
+          </div>
+          <div class="metric">
+            <div class="metric__label">Total Budget</div>
+            <div class="metric__value" id="budgetValue">—</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container layout">
+      <section class="panel" aria-label="Trip input">
+        <div class="panel__header">
+          <h2 class="panel__title">Plan your trip</h2>
+          <p class="panel__subtitle">Choose a destination and enter your budget + number of days.</p>
+        </div>
+
+        <form id="tripForm" class="form" novalidate>
+          <div class="field">
+            <label for="place" class="field__label">Destination</label>
+            <input
+              id="place"
+              name="place"
+              class="field__control"
+              type="text"
+              list="placeList"
+              placeholder="Start typing (e.g. Goa, Jaipur, Delhi...)"
+              autocomplete="off"
+              required
+            />
+            <datalist id="placeList"></datalist>
+            <div class="field__hint">Select a destination from the suggestions.</div>
+          </div>
+
+          <div class="field">
+            <label for="budget" class="field__label">Budget</label>
+            <div class="field__prefix">
+              <span class="prefix" aria-hidden="true">₹</span>
+              <input
+                id="budget"
+                name="budget"
+                class="field__control field__control--prefixed"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                placeholder="e.g. 50000"
+                required
+              />
+            </div>
+            <div class="field__hint">Total amount available for the whole trip.</div>
+          </div>
+
+          <div class="field">
+            <label for="days" class="field__label">Number of days</label>
+            <input
+              id="days"
+              name="days"
+              class="field__control"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              placeholder="e.g. 3"
+              required
+            />
+            <div class="field__hint">Day-wise itinerary will be generated automatically.</div>
+          </div>
+
+          <div class="form__actions">
+            <button type="submit" class="btn btn--primary" id="generateBtn">Generate plan</button>
+            <button type="button" class="btn btn--ghost" id="resetBtn">Reset</button>
+          </div>
+
+          <div class="form__message" id="formMessage" role="alert" aria-live="polite"></div>
+        </form>
+
+        <div class="status" id="budgetStatus" aria-label="Budget status" hidden>
+          <div class="status__badge" id="statusBadge"></div>
+          <div class="status__text" id="statusText"></div>
+        </div>
+
+        <div class="maps" id="mapsArea" hidden>
+          <a class="btn btn--maps" id="mapsLink" href="#" target="_blank" rel="noopener noreferrer">
+            Navigate in Google Maps
+          </a>
+          <div class="maps__preview" id="mapPreview" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Itinerary">
+        <div class="panel__header panel__header--tight">
+          <h2 class="panel__title">Daily plan to visit</h2>
+          <p class="panel__subtitle">Morning / Afternoon / Evening plan with map links.</p>
+          <p class="panel__subtitle" id="attractionsMeta" hidden></p>
+        </div>
+
+        <div class="empty" id="emptyState">
+          <div class="empty__title">No itinerary yet</div>
+          <div class="empty__text">Fill in your trip details to generate a plan.</div>
+        </div>
+
+        <div class="cards" id="itinerary"></div>
+      </section>
+
+      <section class="panel" aria-label="Cost breakdown">
+        <div class="panel__header panel__header--tight">
+          <h2 class="panel__title">Budget breakdown</h2>
+          <p class="panel__subtitle">Planned hotel, food, and transport totals (scaled to your budget).</p>
+        </div>
+
+        <div class="breakdown" id="breakdown" hidden>
+          <div class="breakdown__row breakdown__row--action" id="hotelRow" role="button" tabindex="0" aria-label="Show nearby hotels">
+            <div class="breakdown__label">Hotel</div>
+            <div class="breakdown__value" id="hotelTotal">—</div>
+          </div>
+          <div class="breakdown__row breakdown__row--action" id="foodRow" role="button" tabindex="0" aria-label="Show day-wise food plan">
+            <div class="breakdown__label">Food</div>
+            <div class="breakdown__value" id="foodTotal">—</div>
+          </div>
+          <div class="breakdown__row breakdown__row--action" id="transportRow" role="button" tabindex="0" aria-label="Show day-wise transport (bus/metro) details">
+            <div class="breakdown__label">Transport</div>
+            <div class="breakdown__value" id="transportTotal">—</div>
+          </div>
+          <div class="breakdown__row">
+            <div class="breakdown__label">Entry Fees</div>
+            <div class="breakdown__value" id="entryFeesTotal">—</div>
+          </div>
+          <div class="breakdown__divider" role="separator"></div>
+          <div class="breakdown__row breakdown__row--total">
+            <div class="breakdown__label">Estimated Total</div>
+            <div class="breakdown__value" id="grandTotal">—</div>
+          </div>
+        </div>
+
+        <div class="reco" id="recommendations" hidden>
+          <div class="reco__header">
+            <h3 class="reco__title">Recommendations</h3>
+            <p class="reco__subtitle">Nearby hotels, restaurants, and transit options (Google Places).</p>
+          </div>
+
+          <div class="reco__grid">
+            <div class="reco__card">
+              <div class="reco__cardTitle">Hotel</div>
+              <div class="reco__cardBody" id="hotelReco">—</div>
+              <div class="reco__map" id="hotelMap" hidden></div>
+            </div>
+
+            <div class="reco__card">
+              <div class="reco__cardTitle">Food / Restaurants</div>
+              <div class="reco__cardBody" id="foodReco">—</div>
+            </div>
+
+            <div class="reco__card">
+              <div class="reco__cardTitle">Transport</div>
+              <div class="reco__cardBody" id="transportReco">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          Estimates vary by season and preferences. Use this as a planning baseline.
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span>Smart Budget Buddy</span>
+        <span class="footer__dot" aria-hidden="true">•</span>
+        <span>Responsive travel planner dashboard</span>
+      </div>
+    </footer>
+
+    <script defer src="./config.js"></script>
+    <script defer src="./app.js"></script>
+  </body>
+</html>
